@@ -1,3 +1,9 @@
+## [1.11.1](https://github.com/srobroek/harness-kit/compare/v1.11.0...v1.11.1) (2026-12-03)
+
+### Bug Fixes
+
+* **kit:** prerequisite version probe timeout ([6f1e2f0](https://github.com/srobroek/harness-kit/commit/6f1e2f0925e6062b00cbbaa24f943b894ba2ed54))
+
 ## [1.11.0](https://github.com/srobroek/harness-kit/compare/v1.10.1...v1.11.0) (2026-11-25)
 
 ### Features
