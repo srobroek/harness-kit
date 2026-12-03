@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test"
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import path from "node:path"
-import prereqsExtension, { missingRequired, parseRange, prereqMessage, satisfies, versionIn } from "../runtime/pi/prereqs.ts"
+import prereqsExtension, { check, describeFinding, type Finding, VERSION_TIMEOUT_MS, missingRequired, parseRange, prereqMessage, satisfies, versionIn } from "../runtime/pi/prereqs.ts"
 import { type Config, loadConfig, readPrerequisites } from "../src/config"
 import { drift, readPlugins, render, write } from "../src/generate"
 import { prerequisiteProblems, validatePi } from "../src/validate-pi"
@@ -188,14 +188,23 @@ describe("the prerequisite check", () => {
     expect(run.lines).toEqual([])
   })
 
-  test("a version that cannot be read, or a --version that outlasts the 2 s timeout, counts as unmet", () => {
-    const tools = bins({ bd: "echo no number", slow: "exec sleep 5" })
-    const slow = { bin: "slow", for: "waiting", required: true, install: { url: "https://e.com/slow" }, version: ">=1" }
-    const root = pkg([BD, slow])
-    const started = Date.now()
-    expect(missingRequired({ root, env: { PATH: tools } })).toEqual(["bd", "slow"])
-    expect(Date.now() - started).toBeLessThan(4500)
+  test("a version that cannot be read counts as unmet and keeps the unreadable wording", () => {
+    const tools = bins({ bd: "echo no number" })
+    const root = pkg([BD])
+    expect(missingRequired({ root, env: { PATH: tools } })).toEqual(["bd"])
     expect(prereqMessage("bd", { root, env: { PATH: tools } })).toBe(`demo needs bd (required, for Beads gates and skills): cannot read its version from \`bd --version\` (needs >=1.3.0); ${BD_HINT}`)
+  })
+
+  test("a --version that outlasts the timeout is reported as not answering, not as unreadable", () => {
+    expect(VERSION_TIMEOUT_MS).toBe(10_000)
+    const slow = { bin: "slow", for: "waiting", required: true, install: { url: "https://e.com/slow" }, version: ">=1" }
+    const tools = bins({ slow: "exec sleep 5" })
+    const manifest = { plugin: "demo", prerequisites: [slow] }
+    const started = Date.now()
+    const findings = check(manifest, "/", { PATH: tools }, 300)
+    expect(Date.now() - started).toBeLessThan(3000)
+    expect(findings).toHaveLength(1)
+    expect(describeFinding(findings[0] as Finding)).toBe("slow (required, for waiting): `slow --version` did not answer within 0.3 s (needs >=1); install: see https://e.com/slow")
   })
 
   test("missingRequired returns only the required tools that are unmet, and prereqMessage explains one", () => {
