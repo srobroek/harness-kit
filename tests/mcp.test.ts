@@ -66,6 +66,10 @@ describe("MCP output policies", () => {
       expect(withCredentials.find(([name]) => name === "keyless")?.[1]).toEqual({ command: "context7", headers: { CONTEXT7_API_KEY: "context7-secret" } })
       expect(withCredentials.find(([name]) => name === "required")?.[1]).toEqual({ command: "private-server", env: { API_KEY: "private-secret" } })
 
+      const attempted: string[] = []
+      expect(() => register({ registerMcpServer: (name: string) => { attempted.push(name); if (name === "enabled") throw new Error("already registered") } })).not.toThrow()
+      expect(attempted).toEqual(["enabled", "keyless", "required"])
+
       delete process.env.CONTEXT7_API_KEY
       const afterUnset: Array<[string, Record<string, unknown>]> = []
       register({ registerMcpServer: (name: string, config: Record<string, unknown>) => afterUnset.push([name, config]) })
