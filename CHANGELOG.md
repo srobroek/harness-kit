@@ -1,3 +1,9 @@
+## [1.11.2](https://github.com/srobroek/harness-kit/compare/v1.11.1...v1.11.2) (2026-12-07)
+
+### Bug Fixes
+
+* **kit:** generated pi MCP extension survives an already-registered server name ([#31](https://github.com/srobroek/harness-kit/issues/31)) ([5fa3092](https://github.com/srobroek/harness-kit/commit/5fa3092ef2ee1a071904536c5f07d4db04876604))
+
 ## [1.11.1](https://github.com/srobroek/harness-kit/compare/v1.11.0...v1.11.1) (2026-12-03)
 
 ### Bug Fixes
