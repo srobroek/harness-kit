@@ -31,7 +31,7 @@ import {
   vendoredSource,
 } from "./runtime"
 import { fail, httpUrl, isRecord, json, nonEmptyString } from "./util"
-import { mcpServersForClaude, mcpServersForOmp, piMcpExtension, type McpServers } from "./mcp"
+import { mcpServersFor, mcpServersForClaude, mcpServersForOmp, piMcpExtension, type McpServers } from "./mcp"
 
 export type { Harness, Kind }
 export type HarnessInventory = Record<Kind, string[]>
@@ -758,6 +758,7 @@ function commonMcpServers(root: string, plugin: Plugin): McpServers | undefined 
     if (value.requiredEnv !== undefined && (!Array.isArray(value.requiredEnv) || value.requiredEnv.some((key) => typeof key !== "string" || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)))) fail(`plugins/${plugin.name}/common/.mcp.json`, `"mcpServers.${name}.requiredEnv" must be an array of environment variable names`)
     if (value.optionalHeaders !== undefined && (!isRecord(value.optionalHeaders) || Object.entries(value.optionalHeaders).some(([header, key]) => !header || typeof key !== "string" || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)))) fail(`plugins/${plugin.name}/common/.mcp.json`, `"mcpServers.${name}.optionalHeaders" must map HTTP header names to environment variable names`)
     if (value.enabled !== undefined && typeof value.enabled !== "boolean") fail(`plugins/${plugin.name}/common/.mcp.json`, `"mcpServers.${name}.enabled" must be true or false`)
+    if (value.harnesses !== undefined && (!Array.isArray(value.harnesses) || value.harnesses.some((harness) => !(KNOWN_HARNESSES as readonly unknown[]).includes(harness)))) fail(`plugins/${plugin.name}/common/.mcp.json`, `"mcpServers.${name}.harnesses" must be an array of harness names (${KNOWN_HARNESSES.join(", ")})`)
     servers[name] = value
   }
   return servers
@@ -774,12 +775,14 @@ function mcpOutputs(root: string, plugin: Plugin): Output[] {
   const servers = commonMcpServers(root, plugin)
   if (!servers) return []
   const outputs: Output[] = []
-  if (plugin.harnesses.includes("omp")) outputs.push(...ompMcpOutputs(root, plugin, servers))
+  if (plugin.harnesses.includes("omp")) outputs.push(...ompMcpOutputs(root, plugin, mcpServersFor(servers, "omp")))
   if (plugin.harnesses.includes("claude")) outputs.push({
     file: path.join(harnessDir(root, plugin, "claude"), ".mcp.json"),
-    contents: json({ $schema: MCP_SCHEMA, mcpServers: mcpServersForClaude(servers) }),
+    contents: json({ $schema: MCP_SCHEMA, mcpServers: mcpServersForClaude(mcpServersFor(servers, "claude")) }),
   })
-  if (plugin.harnesses.includes("pi")) outputs.push({ file: path.join(harnessDir(root, plugin, "pi"), "mcp-servers.ts"), contents: piMcpExtension(servers) })
+  // A pi tree whose servers are all left out gets no extension: an empty one would still load.
+  const piServers = mcpServersFor(servers, "pi")
+  if (plugin.harnesses.includes("pi") && Object.values(piServers).some((server) => server.enabled !== false)) outputs.push({ file: path.join(harnessDir(root, plugin, "pi"), "mcp-servers.ts"), contents: piMcpExtension(piServers) })
   return outputs
 }
 
@@ -885,7 +888,8 @@ function inventoryOf(root: string, plugin: Plugin, harness: Harness, generated: 
         ? names("extensions", (rest) => MODULE_EXTENSION.test(rest) && !rest.includes("/")).map(stripExtension)
         : []
 
-  const pluginMcp = commonMcpServers(root, plugin)
+  const commonMcp = commonMcpServers(root, plugin)
+  const pluginMcp = commonMcp && mcpServersFor(commonMcp, harness)
   const mcpConfig = harness === "claude" && pluginMcp !== undefined ? undefined : readJsonFile(path.join(dir, ".mcp.json"))
   const mcp = isRecord(mcpConfig) ? Object.keys(isRecord(mcpConfig.mcpServers) ? mcpConfig.mcpServers : mcpConfig) : []
   if (harness === "omp") {
