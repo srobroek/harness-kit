@@ -5,7 +5,7 @@ import { loadPrompt, loadRules, loadSkills, renderTemplate, resolveOptions } fro
 import { isRecord, parseFrontmatter } from "../runtime/opencode/frontmatter.ts"
 import { createRootResolver, rootOf } from "../runtime/opencode/session.ts"
 import { agentDir, render, resolveOptions as resolveOmpOptions, templateExtension } from "../runtime/omp/template-extension.ts"
-import rulesExtension, { loadRules as loadPiRules, matchesFile, matchesToolCall, packageId, parseRule, sectionName } from "../runtime/pi/rules.ts"
+import rulesExtension, { deliverSection, loadRules as loadPiRules, matchesFile, matchesToolCall, packageId, parseRule, sectionName } from "../runtime/pi/rules.ts"
 import { cleanup, fakePi, tempDir } from "./helpers"
 
 afterEach(cleanup)
@@ -182,6 +182,28 @@ describe("pi rules extension", () => {
       ].join("\n\n"),
     )
     expect(text).not.toContain("On-demand body.")
+  })
+
+  test("a plain run gets the section and no prompt change", () => {
+    const pi = load(tree({ "rules/a.md": "---\nalwaysApply: true\n---\nA\n", "package.json": '{"name":"p"}' }))
+    const event = { systemPrompt: "base", systemPromptOptions: { sections: {} as Record<string, string> } }
+    expect(pi.emit("before_agent_start", event)).toEqual([undefined])
+    expect(event.systemPromptOptions.sections).toEqual({ rules_p: "## Rule: a\n\nA" })
+  })
+
+  test("a forced prompt keeps the section and gets the text appended once", () => {
+    const pi = load(tree({ "rules/a.md": "---\nalwaysApply: true\n---\nA\n", "package.json": '{"name":"p"}' }))
+    const event = { systemPrompt: "base", systemPromptOptions: { sections: {} as Record<string, string>, forceSystemPrompt: "base" } }
+    const [result] = pi.emit("before_agent_start", event) as Array<{ systemPrompt: string } | undefined>
+    expect(result).toEqual({ systemPrompt: "base\n\n<rules_p>\n## Rule: a\n\nA\n</rules_p>" })
+    expect(event.systemPromptOptions.sections).toEqual({ rules_p: "## Rule: a\n\nA" })
+    expect(pi.emit("before_agent_start", { ...event, systemPrompt: result!.systemPrompt })).toEqual([undefined])
+  })
+
+  test("deliverSection appends to an empty forced prompt and skips text already there", () => {
+    const fresh = () => ({ systemPromptOptions: { sections: {} as Record<string, string>, forceSystemPrompt: null } })
+    expect(deliverSection(fresh(), "s", "T")).toEqual({ systemPrompt: "\n\n<s>\nT\n</s>" })
+    expect(deliverSection({ ...fresh(), systemPrompt: "x T y" }, "s", "T")).toBeUndefined()
   })
 
   test("the text is deterministic: rules sort by file name, whatever order they were written in", () => {
