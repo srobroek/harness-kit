@@ -1,3 +1,9 @@
+## [1.12.0](https://github.com/srobroek/harness-kit/compare/v1.11.3...v1.12.0) (2026-12-07)
+
+### Features
+
+* **kit:** per-server harnesses list for common MCP servers ([c267e01](https://github.com/srobroek/harness-kit/commit/c267e013a869fed4bc4f83b992026e20f809fa3d))
+
 ## [1.11.3](https://github.com/srobroek/harness-kit/compare/v1.11.2...v1.11.3) (2026-12-07)
 
 ### Bug Fixes
