@@ -74,6 +74,19 @@ describe("MCP declarations", () => {
     expect(staleFiles().filter((file) => file.endsWith("mcp.json") || file.endsWith("mcp-servers.ts"))).toEqual([demo("claude/.mcp.json"), demo("pi/mcp-servers.ts")].sort())
   })
 
+  test("a server's harnesses list keeps it out of the other harnesses, and a pi tree left with none gets no extension", () => {
+    const source = path.join(root, demo("common/.mcp.json"))
+    mkdirSync(path.dirname(source), { recursive: true })
+    writeFileSync(source, JSON.stringify({ mcpServers: { hosted: { command: "hosted-server", harnesses: ["claude", "omp"] } } }, null, 2) + "\n")
+    generate()
+    expect(readJson(demo("claude/.mcp.json")).mcpServers).toEqual({ hosted: { command: "hosted-server" } })
+    expect(readJson(demo("omp/mcp.json")).mcpServers).toEqual({ hosted: { command: "hosted-server", type: "stdio" } })
+    expect(existsSync(path.join(root, demo("pi/mcp-servers.ts")))).toBe(false)
+    expect(staleFiles().filter((file) => file.endsWith("mcp.json") || file.endsWith("mcp-servers.ts"))).toEqual([])
+    writeFileSync(source, JSON.stringify({ mcpServers: { hosted: { command: "hosted-server", harnesses: ["vscode"] } } }))
+    expect(() => render(root, readPlugins(root, config), config)).toThrow('"mcpServers.hosted.harnesses" must be an array of harness names')
+  })
+
   test("fails an invalid OMP transport naming the plugin and server", () => {
     const source = path.join(root, demo("common/.mcp.json"))
     mkdirSync(path.dirname(source), { recursive: true })
