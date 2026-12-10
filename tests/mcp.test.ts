@@ -45,7 +45,7 @@ describe("MCP output policies", () => {
     writeFileSync(source, piMcpExtension(servers))
     const compile = Bun.spawnSync([process.execPath, "build", source, "--outfile", module])
     expect(compile.exitCode).toBe(0)
-    const typecheck = Bun.spawnSync([process.execPath, "x", "tsc", "--noEmit", "--strict", "--target", "ES2023", "--module", "ESNext", "--moduleResolution", "bundler", source])
+    const typecheck = Bun.spawnSync([process.execPath, "x", "tsc", "--noEmit", "--ignoreConfig", "--types", "node", "--strict", "--target", "ES2023", "--module", "ESNext", "--moduleResolution", "bundler", source])
     expect(typecheck.exitCode).toBe(0)
     const { default: register } = await import(`${pathToFileURL(module).href}?${Date.now()}`)
     const previousKey = process.env.API_KEY
@@ -86,7 +86,7 @@ describe("MCP output policies", () => {
     scratch.push(dir)
     const source = path.join(dir, "extension.ts")
     writeFileSync(source, piMcpExtension({ keyless: { command: "server" } }))
-    const typecheck = Bun.spawnSync([process.execPath, "x", "tsc", "--noEmit", "--strict", "--target", "ES2023", "--module", "ESNext", "--moduleResolution", "bundler", source])
+    const typecheck = Bun.spawnSync([process.execPath, "x", "tsc", "--noEmit", "--ignoreConfig", "--types", "node", "--strict", "--target", "ES2023", "--module", "ESNext", "--moduleResolution", "bundler", source])
     expect(typecheck.exitCode).toBe(0)
   })
 })

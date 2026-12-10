@@ -7,7 +7,7 @@ This file describes how to build and check this repo. `AGENTS.md` holds the rule
 | Part | Version | Use |
 | --- | --- | --- |
 | bun | 1.4.5 | Runtime for the TypeScript source (no build step), package manager, test runner. Pinned in `.mise.toml`, `package.json` and the reusable workflows' `bun-version` input; keep them equal. |
-| TypeScript | 5.9.3 | Type check only (`tsc`, no emit). |
+| TypeScript | 7.0.2 | Type check only (`tsc`, no emit). |
 | just | 1.58.0 | The task runner. It wraps every script. Pinned in `.mise.toml`. |
 | mise | 2026.11.10 | Installs bun and just from `.mise.toml`, locally and in `ci.yml` and `publish.yml` (`jdx/mise-action`, SHA-pinned). Its own version is the action's `version` input. |
 | Node | 26.13 or later in the release workflows (`engines`: `>=24.10`) | Installed by `actions/setup-node` in the workflows. It runs semantic-release, which needs 26.13 or later, and gives `publish.yml` its npm. `engines` is the floor for the published package, not the release runtime. |
