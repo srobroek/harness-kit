@@ -32,7 +32,7 @@ See the Layout section of `AGENTS.md`. Source is in `src/`, vendored runtime mod
 | `just release-dry-run` | `semantic-release --dry-run` on the current branch, with npm publishing off. Needs `GITHUB_TOKEN` |
 | `just release` | `semantic-release`; only `publish.yml` runs it |
 
-`just verify` is the CI gate, and `ci.yml` and `publish.yml` call `just` recipes, so a green `just verify` predicts a green CI run. The `package.json` scripts (`test`, `typecheck`, `pack-check`) stay as the commands the recipes run. There is no build step and no linter, so there are no `build` or `lint` recipes.
+`just verify` is the CI gate, and `ci.yml` and `publish.yml` call `just` recipes, so a green `just verify` plus `bunx --no-install semantic-release --version` (the CI step that starts the release CLI under Node 26.13 or later) predicts a green CI run. The `package.json` scripts (`test`, `typecheck`, `pack-check`) stay as the commands the recipes run. There is no build step and no linter, so there are no `build` or `lint` recipes.
 
 ## Consumers on either lockfile
 
