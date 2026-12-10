@@ -9,7 +9,7 @@ export function requiredEnvironment(server: McpServer): string[] {
 }
 
 function withoutAuthoringFields(server: McpServer): McpServer {
-  const { enabled: _enabled, optionalHeaders: _optionalHeaders, requiredEnv: _requiredEnv, ...config } = server
+  const { enabled: _enabled, harnesses: _harnesses, optionalHeaders: _optionalHeaders, requiredEnv: _requiredEnv, ...config } = server
   const optionalVariables = new Set(Object.values(server.optionalHeaders ?? {}).filter((value): value is string => typeof value === "string"))
   if (isRecord(config.headers)) {
     config.headers = Object.fromEntries(Object.entries(config.headers).filter(([, value]) => {
@@ -20,6 +20,11 @@ function withoutAuthoringFields(server: McpServer): McpServer {
   }
   if (isRecord(config.headers) && Object.keys(config.headers).length === 0) delete config.headers
   return config
+}
+
+/** The servers a harness gets: all of them unless a server's `harnesses` list leaves that harness out. */
+export function mcpServersFor(servers: McpServers, harness: string): McpServers {
+  return Object.fromEntries(Object.entries(servers).filter(([, server]) => !Array.isArray(server.harnesses) || server.harnesses.includes(harness)))
 }
 
 function staticallyEnabled(servers: McpServers): McpServers {

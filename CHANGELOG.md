@@ -1,3 +1,15 @@
+## [1.12.0](https://github.com/srobroek/harness-kit/compare/v1.11.3...v1.12.0) (2026-12-07)
+
+### Features
+
+* **kit:** per-server harnesses list for common MCP servers ([c267e01](https://github.com/srobroek/harness-kit/commit/c267e013a869fed4bc4f83b992026e20f809fa3d))
+
+## [1.11.3](https://github.com/srobroek/harness-kit/compare/v1.11.2...v1.11.3) (2026-12-07)
+
+### Bug Fixes
+
+* **pi:** keep rule sections when the host forces the system prompt ([d8c896e](https://github.com/srobroek/harness-kit/commit/d8c896e6bea782883bbc78b4a7f9b682a25b5a0a))
+
 ## [1.11.2](https://github.com/srobroek/harness-kit/compare/v1.11.1...v1.11.2) (2026-12-07)
 
 ### Bug Fixes
