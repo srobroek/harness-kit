@@ -100,9 +100,28 @@ interface CustomMessage {
 	display: boolean
 }
 
+/** The part of pi's `before_agent_start` event this file reads and changes. */
+export interface PromptEvent {
+	systemPrompt?: string
+	systemPromptOptions: { sections: Record<string, string>; forceSystemPrompt?: unknown }
+}
+
+/**
+ * Puts `text` in the named section, and, when a host forces the whole system prompt (Kiro Crew's pi gate does), also
+ * returns that prompt with the text appended: a forced prompt drops the sections. Returns nothing when the text is
+ * already in the prompt, so a second copy or a second run adds it once.
+ */
+export function deliverSection(event: PromptEvent, section: string, text: string): { systemPrompt: string } | undefined {
+	event.systemPromptOptions.sections[section] = text
+	if (event.systemPromptOptions.forceSystemPrompt === undefined) return undefined
+	const prompt = event.systemPrompt ?? ""
+	if (prompt.includes(text)) return undefined
+	return { systemPrompt: `${prompt}\n\n<${section}>\n${text}\n</${section}>` }
+}
+
 /** The slice of the pi extension API this file uses. */
 interface Api {
-	on(event: "before_agent_start", handler: (event: { systemPromptOptions: { sections: Record<string, string> } }, ctx: Context) => void): void
+	on(event: "before_agent_start", handler: (event: PromptEvent, ctx: Context) => { systemPrompt: string } | undefined): void
 	on(event: "session_start" | "session_shutdown", handler: (event: unknown, ctx: Context) => void): void
 	on(event: "tool_call", handler: (event: ToolCallEvent, ctx: Context) => { block: true; reason: string } | undefined): void
 	on(event: "tool_result", handler: (event: ToolResultEvent, ctx: Context) => { content: unknown[]; structuredContent?: unknown } | undefined): void
@@ -510,9 +529,7 @@ export default function rulesExtension(pi: Api, deps: Deps = {}): void {
 		if (owners().get(key) === self) owners().delete(key)
 	})
 	// pi rebuilds the sections for each run and diffs them against what the model has, so the same text sends nothing.
-	pi.on("before_agent_start", (event, ctx) => {
-		if (owns(ctx)) event.systemPromptOptions.sections[section] = text
-	})
+	pi.on("before_agent_start", (event, ctx) => (owns(ctx) ? deliverSection(event, section, text) : undefined))
 
 	const toolRules = rules.filter((rule) => (rule.trigger?.tools.length ?? 0) > 0)
 	const proseRules = rules.filter((rule) => rule.trigger?.text || rule.trigger?.thinking)
