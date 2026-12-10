@@ -17,7 +17,7 @@ on:
     inputs:
       node-version:
         type: string
-        default: "26"
+        default: ">=26.13.0 <27"
       bun-version:
         type: string
         default: "1.4.5"

@@ -380,6 +380,8 @@ jobs:
 
 - `check.yml`: `bun install --frozen-lockfile` when the repo has `bun.lock`, otherwise `npm ci` (so a repo that has not migrated yet keeps working), then `harness-kit check`, `bun test`, `tsc`.
 - `release.yml`: `bun install --frozen-lockfile`, then `multi-semantic-release` with `GITHUB_TOKEN`. Your release config names `@semantic-release/github`. The workflow requests no permissions of its own: the token has what the calling job grants.
+  - Input `node-version` (default `>=26.13.0 <27`): the Node version for the release job. semantic-release 26 needs 26.13 or later.
+  - Stay on semantic-release 25 while you use this workflow. `multi-semantic-release` (up to 4.6.4) imports internal files that semantic-release 26 no longer ships, so the release job fails with `ERR_MODULE_NOT_FOUND`.
   - Input `npm-publish` (default `false`): sets up the npm registry and npm 11.5.1 or later, for the preset's `publishPi`. The calling job must also grant `id-token: write`.
 
 ### Publishing pi packages to npm
