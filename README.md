@@ -361,7 +361,7 @@ The library exports `readPlugins`, `render`, `drift`, `write`, `stampVersion`, `
   })
   ```
 
-  Its `prepareCmd` runs `harness-kit stamp "$(basename "$PWD")" ${nextRelease.version} --git-add`. Install `semantic-release`, `@anolilab/multi-semantic-release`, `@semantic-release/changelog`, `@semantic-release/exec`, `@semantic-release/git`, `conventional-changelog-conventionalcommits` and `@visulima/yaml` (which multi-semantic-release imports without declaring) as dev dependencies. Keep `.multi-releaserc` (tag format) in your repo.
+  Its `prepareCmd` runs `harness-kit stamp "$(basename "$PWD")" ${nextRelease.version} --git-add`. Install `semantic-release@^25`, `@anolilab/multi-semantic-release`, `@semantic-release/changelog`, `@semantic-release/exec`, `@semantic-release/git`, `conventional-changelog-conventionalcommits@^9` and `@visulima/yaml` (which multi-semantic-release imports without declaring) as dev dependencies. Keep `.multi-releaserc` (tag format) in your repo.
 
   Pass `publishPi: true` to publish each plugin's pi tree to npm. See "Publishing pi packages to npm".
 
@@ -380,6 +380,8 @@ jobs:
 
 - `check.yml`: `bun install --frozen-lockfile` when the repo has `bun.lock`, otherwise `npm ci` (so a repo that has not migrated yet keeps working), then `harness-kit check`, `bun test`, `tsc`.
 - `release.yml`: `bun install --frozen-lockfile`, then `multi-semantic-release` with `GITHUB_TOKEN`. Your release config names `@semantic-release/github`. The workflow requests no permissions of its own: the token has what the calling job grants.
+  - Input `node-version` (default `>=26.13.0 <27`): the Node version for the release job. semantic-release 26 needs 26.13 or later.
+  - Stay on semantic-release 25 and conventional-changelog-conventionalcommits 9 while you use this workflow. `multi-semantic-release` (up to 4.6.4) imports internal files that semantic-release 26 no longer ships, so the release job fails with `ERR_MODULE_NOT_FOUND`. The conventionalcommits 10 preset needs conventional-changelog-writer 9, which semantic-release 25 does not load, so notes generation fails with `Missing helper`.
   - Input `npm-publish` (default `false`): sets up the npm registry and npm 11.5.1 or later, for the preset's `publishPi`. The calling job must also grant `id-token: write`.
 
 ### Publishing pi packages to npm

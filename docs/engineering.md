@@ -7,11 +7,11 @@ This file describes how to build and check this repo. `AGENTS.md` holds the rule
 | Part | Version | Use |
 | --- | --- | --- |
 | bun | 1.4.5 | Runtime for the TypeScript source (no build step), package manager, test runner. Pinned in `.mise.toml`, `package.json` and the reusable workflows' `bun-version` input; keep them equal. |
-| TypeScript | 5.9.3 | Type check only (`tsc`, no emit). |
+| TypeScript | 7.0.2 | Type check only (`tsc`, no emit). |
 | just | 1.58.0 | The task runner. It wraps every script. Pinned in `.mise.toml`. |
 | mise | 2026.11.10 | Installs bun and just from `.mise.toml`, locally and in `ci.yml` and `publish.yml` (`jdx/mise-action`, SHA-pinned). Its own version is the action's `version` input. |
-| Node | 24 (`engines`: `>=24.10`) | Installed by `actions/setup-node` in the workflows. It runs semantic-release and gives `publish.yml` its npm. |
-| semantic-release | 25.0.9 | Tags `vX.Y.Z`, writes the changelog, publishes. |
+| Node | 26.13 or later in the release workflows (`engines`: `>=24.10`) | Installed by `actions/setup-node` in the workflows. It runs semantic-release, which needs 26.13 or later, and gives `publish.yml` its npm. `engines` is the floor for the published package, not the release runtime. |
+| semantic-release | 26.0.2 | Tags `vX.Y.Z`, writes the changelog, publishes. |
 
 Dependencies are dev-only and locked in `bun.lock`. The package has no runtime dependencies.
 
@@ -32,7 +32,7 @@ See the Layout section of `AGENTS.md`. Source is in `src/`, vendored runtime mod
 | `just release-dry-run` | `semantic-release --dry-run` on the current branch, with npm publishing off. Needs `GITHUB_TOKEN` |
 | `just release` | `semantic-release`; only `publish.yml` runs it |
 
-`just verify` is the CI gate, and `ci.yml` and `publish.yml` call `just` recipes, so a green `just verify` predicts a green CI run. The `package.json` scripts (`test`, `typecheck`, `pack-check`) stay as the commands the recipes run. There is no build step and no linter, so there are no `build` or `lint` recipes.
+`just verify` is the CI gate, and `ci.yml` and `publish.yml` call `just` recipes, so a green `just verify` plus `bunx --no-install semantic-release --version` (the CI step that starts the release CLI under Node 26.13 or later) predicts a green CI run. The `package.json` scripts (`test`, `typecheck`, `pack-check`) stay as the commands the recipes run. There is no build step and no linter, so there are no `build` or `lint` recipes.
 
 ## Consumers on either lockfile
 
