@@ -13,6 +13,9 @@
   "platformAutomerge": false,
   "ignoreTests": false,
   "internalChecksFilter": "strict",
+  "postUpdateOptions": [
+    "gomodTidy"
+  ],
   "vulnerabilityAlerts": {
     "labels": [
       "dependencies",
